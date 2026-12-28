@@ -275,6 +275,10 @@ class AudioBaseDataset(Dataset):
             org_item = origin_df.iloc[i].to_dict()
             org_item['judge_result'] = res
             judge_result.append(org_item)
+            # judge_response returns None when the request fails.
+            if res is None:
+                invalid += 1
+                continue
             llm_res = res.strip().split('\n')[-1].strip().lower()
             if 'yes' in llm_res:
                 correct += 1
@@ -283,9 +287,10 @@ class AudioBaseDataset(Dataset):
             else:
                 invalid += 1
         n_samples = len(origin_df)
+        valid = n_samples - invalid
         task_result = {
-            'acc': round((correct / (n_samples - invalid)) * 100, 2),
-            'valid': n_samples - invalid,
+            'acc': round((correct / valid) * 100, 2) if valid else None,
+            'valid': valid,
             'total': n_samples,
             'correct': correct
         }
