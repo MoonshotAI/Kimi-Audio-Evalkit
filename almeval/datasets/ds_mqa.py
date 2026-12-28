@@ -1,4 +1,5 @@
 import random
+import re
 
 import pandas as pd
 
@@ -337,8 +338,14 @@ class AudioMQADataset(AudioBaseDataset):
 
         ]:
             for choice in ['a', 'b', 'c', 'd']:
-                if template.replace('[CHOICE]', choice) in response:
-                    return choice.upper()
+                filled = template.replace('[CHOICE]', choice)
+                if filled not in response:
+                    continue
+                # "The answer is clearly D" must not select C from "clearly".
+                if template.endswith('[CHOICE]') and not re.search(
+                        re.escape(filled) + r'(?![a-z0-9])', response):
+                    continue
+                return choice.upper()
         for choice in ['a', 'b', 'c', 'd']:
             if response == choice:
                 return choice.upper()
