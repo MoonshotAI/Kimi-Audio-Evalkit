@@ -126,13 +126,14 @@ def compute_wer(refs, hyps, language, return_details=False):
         if i < 5:
             print(f'ref: {ref}')
             print(f'pred: {pred}')
-            print(f'ref_items:\n{ref_items}\n{len(ref_items)}\n{ref_items[0]}')
-            print(
-                f'pred_items:\n{pred_items}\n{len(ref_items)}\n{ref_items[0]}')
-        distance += ed.eval(ref_items, pred_items)
+            print(f'ref_items:\n{ref_items}\n{len(ref_items)}')
+            print(f'pred_items:\n{pred_items}\n{len(pred_items)}')
+        errors = ed.eval(ref_items, pred_items)
+        distance += errors
         ref_length += len(ref_items)
-        details.append(ed.eval(ref_items, pred_items))
+        details.append(errors)
+    # A subset with no reference words has edit counts but no defined WER.
+    rate = distance / ref_length if ref_length else None
     if return_details:
-        return distance/ref_length, details
-    else:
-        return distance/ref_length
+        return rate, details
+    return rate
