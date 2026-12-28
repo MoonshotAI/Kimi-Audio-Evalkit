@@ -50,7 +50,7 @@ class ASRDataset(AudioBaseDataset):
             task_wer, details = compute_wer(
                 gt, pred, lang, return_details=True)
             task_result = {
-                'wer': round(task_wer*100, 2),
+                'wer': round(task_wer*100, 2) if task_wer is not None else None,
                 'total': len(pred)
             }
             metrics[subset] = task_result
